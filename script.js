@@ -1,31 +1,37 @@
-const container = document.querySelector(".container");
-const refreshBtn = document.querySelector(".refresh-btn");
-const maxPaletteBoxes = 32;
-const generatePalette = () => {
-    container.innerHTML = ""; // clearing the container
-    for (let i = 0; i < maxPaletteBoxes; i++) {
-        // generating a random hex color code
-        let randomHex = Math.floor(Math.random() * 0xffffff).toString(16);
-        randomHex = `#${randomHex.padStart(6, "0")}`;
-        
-        // creating a new 'li' element and inserting it to the container
-        const color = document.createElement("li");
-        color.classList.add("color");
-        color.innerHTML = `<div class="rect-box" style="background: ${randomHex}"></div>
-                           <span class="hex-value">${randomHex}</span>`;
-        // adding click event to current li element to copy the color
-        color.addEventListener("click", () => copyColor(color, randomHex));
-        container.appendChild(color);
-    }
+let container = document.getElementById("paletteContainer");
+let refreshBtn = document.getElementById("refreshBtn");
+
+const maxColors = 32;
+
+function generatePalette() {
+  container.innerHTML = "";
+
+  for (let i = 0; i < maxColors; i++) {
+    let randomHex = Math.floor(Math.random() * 0xffffff).toString(16);
+    randomHex = `#${randomHex.padStart(6, "0")}`;
+
+    let colorBox = document.createElement("div");
+    colorBox.classList.add("color-box");
+
+    colorBox.innerHTML = `
+      <div class="color-swatch" style="background: ${randomHex};"></div>
+      <span class="hex-value">${randomHex}</span>
+    `;
+
+    colorBox.addEventListener("click", () => copyColor(colorBox, randomHex));
+    container.appendChild(colorBox);
+  }
 }
-generatePalette();
-const copyColor = (elem, hexVal) => {
-    const colorElement = elem.querySelector(".hex-value");
-    // Copying the hex value, updating the text to copied, 
-    // and changing text back to original hex value after 1 second
-    navigator.clipboard.writeText(hexVal).then(() => {
-        colorElement.innerText = "Copied";
-        setTimeout(() => colorElement.innerText = hexVal, 1000);
-    }).catch(() => alert("Failed to copy the color code!")); // showing alert if color can't be copied
+
+function copyColor(elem, hexValue) {
+  const textElem = elem.querySelector(".hex-value");
+  navigator.clipboard.writeText(hexValue)
+    .then(() => {
+      textElem.innerText = "Copied";
+      setTimeout(() => textElem.innerText = hexValue, 1000);
+    })
+    .catch(() => alert("Failed to copy color code!"));
 }
+
 refreshBtn.addEventListener("click", generatePalette);
+window.addEventListener("load", generatePalette);
